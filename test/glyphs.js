@@ -82,6 +82,24 @@ describe('glyphs', function () {
       return assert.equal(glyph.advanceWidth | 0, 1493);
     });
 
+    it('should get the metrics of a glyph without an outline at the end of the file', function () {
+      let font = fontkit.openSync(new URL('data/OpenSans/OpenSans-Regular.ttf', import.meta.url));
+      let { offsets } = font.loca;
+      let space = font.glyphForCodePoint(32);
+      // store the space past the last byte, as a font whose last table is glyf can
+      let end = font.stream.length - font.directory.tables.glyf.offset;
+      offsets[space.id] = offsets[space.id + 1] = offsets[font.numGlyphs] = end;
+
+      assert.equal(font.layout('a b').glyphs.length, 3);
+      assert.equal(space.advanceWidth, 532);
+      assert.deepEqual(space.cbox, {minX: 0, minY: 0, maxX: 0, maxY: 0});
+    });
+
+    it('should keep the next glyph\'s cbox for a glyph without an outline before it', function () {
+      let space = font.glyphForCodePoint(32);
+      assert.deepEqual(space.cbox, font.getGlyph(space.id + 1).cbox);
+    });
+
     it('should get the glyph name', function () {
       let glyph = font.getGlyph(171);
       return assert.equal(glyph.name, 'eacute');

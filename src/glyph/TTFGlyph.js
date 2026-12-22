@@ -75,10 +75,12 @@ export default class TTFGlyph extends Glyph {
     }
 
     let { offsets } = this._font.loca;
+    // loca has one more entry than there are glyphs: where the glyph data ends
+    let dataEnd = offsets[this._font.numGlyphs];
 
-    // No data from this glyph on, so there is no header to read. An empty glyph before that keeps
+    // This glyph starts there, so it has no header to read. An empty glyph before that keeps
     // the next glyph's box, which places accents typed on a space.
-    if (offsets[this.id] === offsets[this._font.numGlyphs]) {
+    if (offsets[this.id] === dataEnd) {
       return Object.freeze(new BBox(0, 0, 0, 0));
     }
 

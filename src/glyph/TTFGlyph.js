@@ -74,8 +74,16 @@ export default class TTFGlyph extends Glyph {
       return this.path.cbox;
     }
 
+    let { offsets } = this._font.loca;
+
+    // No data from this glyph on, so there is no header to read. An empty glyph before that keeps
+    // the next glyph's box, which places accents typed on a space.
+    if (offsets[this.id] === offsets[this._font.numGlyphs]) {
+      return Object.freeze(new BBox(0, 0, 0, 0));
+    }
+
     let stream = this._font._getTableStream('glyf');
-    stream.pos += this._font.loca.offsets[this.id];
+    stream.pos += offsets[this.id];
     let glyph = GlyfHeader.decode(stream);
 
     let cbox = new BBox(glyph.xMin, glyph.yMin, glyph.xMax, glyph.yMax);
